@@ -1,0 +1,177 @@
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import {
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  FilePlus2,
+  LogOut,
+  RefreshCw,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { NYCULogo } from "./NYCULogo";
+import { UserTypeBadge } from "./StatusBadge";
+
+export function Layout() {
+  const { user, demoUsers, login, logout } = useAuth();
+  const navigate = useNavigate();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const handleQuickSwitch = async (userId: string) => {
+    await login(userId);
+    setSwitcherOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+      isActive
+        ? "bg-nycu-blue text-white"
+        : "text-gray-700 hover:bg-nycu-blue-light hover:text-nycu-blue"
+    }`;
+
+  return (
+    <div className="min-h-screen bg-nycu-surface flex flex-col">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 h-16 flex items-center justify-between">
+        <NYCULogo variant="color" />
+
+        {user && (
+          <div className="flex items-center gap-3">
+            {/* Quick Demo Role Switcher */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setSwitcherOpen((o) => !o)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-200 text-gray-700 hover:border-nycu-blue hover:text-nycu-blue bg-white transition-colors"
+                title="快速切換 Demo 身分"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                切換 Demo 身分
+              </button>
+
+              {switcherOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setSwitcherOpen(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl border border-gray-200 shadow-lg z-50 py-2 max-h-96 overflow-y-auto">
+                    <div className="px-3 py-1.5 text-[11px] font-semibold text-nycu-silver uppercase tracking-wider border-b border-gray-100">
+                      模擬 SSO 快速切換（APP_USER）
+                    </div>
+                    {demoUsers.map((u) => (
+                      <button
+                        key={u.user_id}
+                        type="button"
+                        onClick={() => handleQuickSwitch(u.user_id)}
+                        className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-nycu-surface transition-colors ${
+                          u.user_id === user.user_id ? "bg-nycu-blue-light/70" : ""
+                        }`}
+                      >
+                        <div>
+                          <div className="text-sm font-semibold text-gray-900">
+                            {u.name}{" "}
+                            <span className="font-mono text-xs text-nycu-silver font-normal">
+                              {u.user_id}
+                            </span>
+                          </div>
+                          <div className="text-xs text-nycu-silver truncate max-w-[170px]">
+                            {u.dept}
+                          </div>
+                        </div>
+                        <UserTypeBadge userType={u.user_type} />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="h-6 w-px bg-gray-200" />
+
+            <div className="flex items-center gap-2.5">
+              <div className="text-right hidden sm:block">
+                <div className="text-sm font-semibold text-gray-900 leading-tight">
+                  {user.name}
+                </div>
+                <div className="text-xs text-nycu-silver font-mono">{user.user_id}</div>
+              </div>
+              <UserTypeBadge userType={user.user_type} />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="p-2 rounded-lg text-nycu-silver hover:text-red-600 hover:bg-red-50 transition-colors"
+              title="登出"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </header>
+
+      <div className="flex flex-1 max-w-[1440px] w-full mx-auto">
+        {/* Left Sidebar */}
+        <aside className="w-60 shrink-0 bg-white border-r border-gray-200 p-4 hidden md:flex flex-col justify-between">
+          <nav className="space-y-1">
+            <div className="px-3 pb-2 text-[11px] font-semibold text-nycu-silver uppercase tracking-wider">
+              教室查詢與借用
+            </div>
+            <NavLink to="/classrooms" className={navLinkClass}>
+              <Building2 className="w-4 h-4" />
+              教室列表與篩選
+            </NavLink>
+            <NavLink to="/calendar" className={navLinkClass}>
+              <CalendarDays className="w-4 h-4" />
+              週行事曆檢視
+            </NavLink>
+            <NavLink to="/apply" className={navLinkClass}>
+              <FilePlus2 className="w-4 h-4" />
+              建立借用申請
+            </NavLink>
+            <NavLink to="/my-applications" className={navLinkClass}>
+              <ClipboardList className="w-4 h-4" />
+              我的申請紀錄
+            </NavLink>
+            {user?.user_type === "教師" && (
+              <NavLink to="/advised-applications" className={navLinkClass}>
+                <UserCheck className="w-4 h-4" />
+                我負責的申請
+              </NavLink>
+            )}
+
+            {user?.user_type === "管理者" && (
+              <div className="pt-5 mt-5 border-t border-gray-100">
+                <div className="px-3 pb-2 text-[11px] font-semibold text-nycu-silver uppercase tracking-wider">
+                  管理者後台（Phase 3）
+                </div>
+                <div className="px-3.5 py-2.5 rounded-lg text-xs text-nycu-silver bg-nycu-surface flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-nycu-blue shrink-0" />
+                  審核與維護模組將於 Phase 3 啟用
+                </div>
+              </div>
+            )}
+          </nav>
+
+          <div className="pt-4 border-t border-gray-100 text-[11px] text-nycu-silver px-2 leading-relaxed">
+            <div>NYCU 高雄校區校屬教學館</div>
+            <div>資料庫連線：app_applicant</div>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 p-6 md:p-8 min-w-0">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

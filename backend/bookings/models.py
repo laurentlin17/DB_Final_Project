@@ -52,6 +52,10 @@ class AppUser(models.Model):
         db_table = "APP_USER"
         ordering = ["user_type", "user_id"]
 
+    @property
+    def is_authenticated(self):
+        return True
+
     def __str__(self):
         return f"{self.user_id} {self.name} ({self.user_type})"
 
