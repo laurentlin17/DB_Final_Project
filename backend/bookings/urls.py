@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import admin_views, views
 
 urlpatterns = [
     path("health/", views.health_check, name="health-check"),
@@ -15,9 +15,53 @@ urlpatterns = [
     path("classrooms/", views.classroom_list, name="classroom-list"),
     path("classrooms/<str:room_id>/", views.classroom_detail, name="classroom-detail"),
     path("calendar/", views.weekly_calendar, name="weekly-calendar"),
-    # Module C & D: Applications
+    # Module C & D: Student / Teacher Applications
     path("applications/my/", views.my_applications, name="my-applications"),
     path("applications/", views.create_application, name="create-application"),
     path("applications/<int:app_id>/", views.application_detail_or_update, name="application-detail"),
     path("applications/<int:app_id>/cancel/", views.cancel_application, name="cancel-application"),
+    # Module E & F: Admin Review & All Applications
+    path("admin/pending/", admin_views.admin_pending_list, name="admin-pending"),
+    path("admin/applications/", admin_views.admin_application_list, name="admin-applications"),
+    path(
+        "admin/applications/<int:app_id>/approve/",
+        admin_views.admin_approve_application,
+        name="admin-approve",
+    ),
+    path(
+        "admin/applications/<int:app_id>/reject/",
+        admin_views.admin_reject_application,
+        name="admin-reject",
+    ),
+    path(
+        "admin/applications/<int:app_id>/",
+        admin_views.admin_update_application,
+        name="admin-update-application",
+    ),
+    path(
+        "admin/applications/<int:app_id>/cancel/",
+        admin_views.admin_cancel_application,
+        name="admin-cancel-application",
+    ),
+    # Module G: Admin Booking Registration
+    path("admin/bookings/internal/", admin_views.admin_booking_internal, name="admin-booking-internal"),
+    path("admin/bookings/outside/", admin_views.admin_booking_outside, name="admin-booking-outside"),
+    path(
+        "admin/bookings/import-schedule/",
+        admin_views.admin_import_schedule,
+        name="admin-import-schedule",
+    ),
+    # Module H: Admin Classroom & Equipment Management
+    path("admin/classrooms/", admin_views.admin_create_classroom, name="admin-create-classroom"),
+    path(
+        "admin/classrooms/<str:room_id>/",
+        admin_views.admin_update_classroom,
+        name="admin-update-classroom",
+    ),
+    path("admin/equipment/", admin_views.admin_create_equipment, name="admin-create-equipment"),
+    # Module I: Admin User Management
+    path("admin/users/", admin_views.admin_user_list_create, name="admin-users"),
+    path("admin/users/<str:user_id>/", admin_views.admin_update_user, name="admin-update-user"),
+    # Module J: Admin Notification Logs
+    path("admin/notifications/", admin_views.admin_notification_list, name="admin-notifications"),
 ]

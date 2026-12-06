@@ -1,14 +1,19 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
+  Bell,
   Building2,
   CalendarDays,
+  CalendarPlus,
+  CheckSquare,
   ClipboardList,
+  Database,
   FilePlus2,
   LogOut,
   RefreshCw,
-  ShieldCheck,
+  Settings2,
   UserCheck,
+  Users,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { NYCULogo } from "./NYCULogo";
@@ -149,21 +154,46 @@ export function Layout() {
             )}
 
             {user?.user_type === "管理者" && (
-              <div className="pt-5 mt-5 border-t border-gray-100">
-                <div className="px-3 pb-2 text-[11px] font-semibold text-nycu-silver uppercase tracking-wider">
-                  管理者後台（Phase 3）
+              <div className="pt-5 mt-5 border-t border-gray-100 space-y-1">
+                <div className="px-3 pb-2 text-[11px] font-semibold text-nycu-blue uppercase tracking-wider">
+                  管理者後台（app_admin）
                 </div>
-                <div className="px-3.5 py-2.5 rounded-lg text-xs text-nycu-silver bg-nycu-surface flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-nycu-blue shrink-0" />
-                  審核與維護模組將於 Phase 3 啟用
-                </div>
+                <NavLink to="/admin/review" className={navLinkClass}>
+                  <CheckSquare className="w-4 h-4" />
+                  申請審核管理
+                </NavLink>
+                <NavLink to="/admin/applications" className={navLinkClass}>
+                  <Database className="w-4 h-4" />
+                  全部借用紀錄
+                </NavLink>
+                <NavLink to="/admin/register" className={navLinkClass}>
+                  <CalendarPlus className="w-4 h-4" />
+                  代借與課表匯入
+                </NavLink>
+                <NavLink to="/admin/classrooms" className={navLinkClass}>
+                  <Settings2 className="w-4 h-4" />
+                  教室與設備維護
+                </NavLink>
+                <NavLink to="/admin/users" className={navLinkClass}>
+                  <Users className="w-4 h-4" />
+                  使用者與權限
+                </NavLink>
+                <NavLink to="/admin/notifications" className={navLinkClass}>
+                  <Bell className="w-4 h-4" />
+                  系統通知紀錄
+                </NavLink>
               </div>
             )}
           </nav>
 
           <div className="pt-4 border-t border-gray-100 text-[11px] text-nycu-silver px-2 leading-relaxed">
             <div>NYCU 高雄校區校屬教學館</div>
-            <div>資料庫連線：app_applicant</div>
+            <div>
+              資料庫連線：
+              <span className="font-mono text-nycu-blue font-semibold">
+                {user?.user_type === "管理者" ? "app_admin" : "app_applicant"}
+              </span>
+            </div>
           </div>
         </aside>
 

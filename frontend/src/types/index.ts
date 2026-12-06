@@ -97,7 +97,34 @@ export interface ApplicationItem {
   last_date: string | null;
   n_slots: number;
   slots: BookingSlotDetail[];
+  org_name?: string | null;
   reverted_to_pending?: boolean;
+}
+
+export interface PendingItem {
+  app_id: number;
+  apply_time: string;
+  event_name: string;
+  attendees: number;
+  note: string | null;
+  applicant_id: string;
+  applicant: string;
+  dept: string;
+  advisor: string | null;
+  first_date: string | null;
+  n_slots: number;
+  rooms: string | null;
+  slots: BookingSlotDetail[];
+}
+
+export interface NotificationLogItem {
+  id: number;
+  app_id: number;
+  event_type: "核准通知" | "駁回通知" | "取消通知" | "異動通知";
+  recipients: string;
+  subject: string;
+  body: string;
+  created_at: string;
 }
 
 export interface ApiErrorPayload {
