@@ -25,6 +25,18 @@ docker compose down -v && docker compose up -d
 docker compose exec -T backend python manage.py verify_phase1
 ```
 
+### 公開展示模式（單一入口 Nginx + Cloudflare Quick Tunnel）
+```bash
+# 啟動公開展示模式（本機單一入口 http://localhost:8080 + 隨機 HTTPS 公開網址）
+docker compose -f docker-compose.yml -f docker-compose.public.yml up -d --build
+
+# 取得本次公開網址（https://xxxx.trycloudflare.com）
+docker compose -f docker-compose.yml -f docker-compose.public.yml logs tunnel | grep trycloudflare.com
+
+# 關閉公開外網入口（保留本機開發環境）
+docker compose -f docker-compose.yml -f docker-compose.public.yml rm -sf tunnel nginx
+```
+
 ---
 
 ## 2. 第 6 章簡報素材（對應 PPT 6.1 與 6.2）
