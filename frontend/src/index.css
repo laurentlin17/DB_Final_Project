@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Avenir Next", Avenir, Roboto, "Noto Sans TC", -apple-system, sans-serif;
+  }
+}
