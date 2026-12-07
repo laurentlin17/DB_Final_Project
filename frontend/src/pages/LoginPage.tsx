@@ -17,7 +17,7 @@ import { api, extractApiError } from "../api/client";
 import { NYCULogo } from "../components/NYCULogo";
 import { UserTypeBadge } from "../components/StatusBadge";
 
-const FEATURED_DEMO_IDS = ["313510001", "T001", "A001"];
+const FEATURED_DEMO_IDS = ["313510001", "T001"];
 const DEFAULT_DEMO_PASSWORD = "nycu1234";
 
 export function LoginPage() {
