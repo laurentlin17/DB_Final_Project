@@ -64,6 +64,11 @@ urlpatterns = [
     # Module I: Admin User Management
     path("admin/users/", admin_views.admin_user_list_create, name="admin-users"),
     path("admin/users/<str:user_id>/", admin_views.admin_update_user, name="admin-update-user"),
+    path(
+        "admin/users/<str:user_id>/reset-password/",
+        admin_views.admin_reset_user_password,
+        name="admin-reset-user-password",
+    ),
     # Module J: Admin Notification Logs
     path("admin/notifications/", admin_views.admin_notification_list, name="admin-notifications"),
 ]

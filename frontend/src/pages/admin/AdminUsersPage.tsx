@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { CheckCircle2, Edit3, Plus, Search, ShieldAlert, X } from "lucide-react";
+import { CheckCircle2, Edit3, KeyRound, Plus, Search, ShieldAlert, X } from "lucide-react";
 import { api, extractApiError } from "../../api/client";
 import type { AppUser, UserType } from "../../types";
 import { UserTypeBadge } from "../../components/StatusBadge";
@@ -21,6 +21,11 @@ export function AdminUsersPage() {
   const [dept, setDept] = useState("電子與光子學士學位學程");
   const [userType, setUserType] = useState<UserType>("學生");
   const [saving, setSaving] = useState(false);
+
+  // Admin reset password modal state
+  const [resetTarget, setResetTarget] = useState<AppUser | null>(null);
+  const [tempPassword, setTempPassword] = useState("nycu1234");
+  const [resetting, setResetting] = useState(false);
 
   const fetchUsers = () => {
     setLoading(true);
@@ -91,6 +96,27 @@ export function AdminUsersPage() {
       setError(extractApiError(err).message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAdminResetPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget) return;
+    setResetting(true);
+    setError(null);
+    setFlash(null);
+    try {
+      const res = await api.post<{ message: string }>(
+        `/admin/users/${resetTarget.user_id}/reset-password/`,
+        { new_password: tempPassword.trim() }
+      );
+      setFlash(res.data.message);
+      setResetTarget(null);
+      setTempPassword("nycu1234");
+    } catch (err) {
+      setError(extractApiError(err).message);
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -191,15 +217,28 @@ export function AdminUsersPage() {
                     <div>{u.email}</div>
                     {u.phone && <div className="text-nycu-silver tabular-nums">{u.phone}</div>}
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(u)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 hover:border-nycu-blue hover:text-nycu-blue font-semibold"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      編輯
-                    </button>
+                  <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(u)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 hover:border-nycu-blue hover:text-nycu-blue font-semibold"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        編輯
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetTarget(u);
+                          setTempPassword("nycu1234");
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-300 text-amber-700 hover:bg-amber-50 font-semibold"
+                      >
+                        <KeyRound className="w-3.5 h-3.5" />
+                        重設密碼
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -303,6 +342,66 @@ export function AdminUsersPage() {
                   className="px-5 py-2 rounded-lg bg-nycu-blue text-white text-xs font-semibold disabled:opacity-50"
                 >
                   {saving ? "儲存中..." : "儲存"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Force Reset Password Modal */}
+      {resetTarget && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 max-w-md w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-gray-900">
+                重設使用者密碼：{resetTarget.name}（{resetTarget.user_id}）
+              </h2>
+              <button type="button" onClick={() => setResetTarget(null)}>
+                <X className="w-4 h-4 text-gray-400" />
+              </button>
+            </div>
+            <p className="text-xs text-nycu-silver leading-relaxed">
+              因系統採單向雜湊儲存密碼，無法查詢原密碼。請設定一組臨時密碼（預設{" "}
+              <code className="font-mono text-gray-800">nycu1234</code>），並請使用者登入後儘速自行變更。
+            </p>
+            <form onSubmit={handleAdminResetPassword} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  臨時密碼（至少 6 碼）
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    required
+                    minLength={6}
+                    value={tempPassword}
+                    onChange={(e) => setTempPassword(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm font-mono focus:outline-none focus:border-nycu-blue"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setTempPassword("nycu1234")}
+                    className="px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-50 shrink-0"
+                  >
+                    填入預設
+                  </button>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setResetTarget(null)}
+                  className="px-4 py-2 rounded-lg border border-gray-300 text-xs font-semibold"
+                >
+                  取消
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetting}
+                  className="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold disabled:opacity-50"
+                >
+                  {resetting ? "重設中..." : "確認重設密碼"}
                 </button>
               </div>
             </form>

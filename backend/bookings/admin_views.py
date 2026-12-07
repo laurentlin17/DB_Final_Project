@@ -597,6 +597,30 @@ def admin_update_user(request, user_id: str):
     return Response(AppUserSerializer(refreshed).data)
 
 
+@api_view(["POST"])
+@permission_classes([IsAdminUser])
+def admin_reset_user_password(request, user_id: str):
+    """I.2: Admin force-resets a user's password to a temporary password (or default nycu1234)."""
+    user = AppUser.objects.using("admin_db").filter(user_id=user_id).first()
+    if not user:
+        return Response({"message": f"找不到使用者 {user_id}。"}, status=status.HTTP_404_NOT_FOUND)
+
+    new_password = str(request.data.get("new_password") or "").strip() or DEFAULT_INITIAL_PASSWORD
+    if len(new_password) < 6:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "新密碼長度至少需 6 個字元。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    set_user_password(user.user_id, new_password)
+    return Response(
+        {
+            "user_id": user.user_id,
+            "message": f"已將使用者 {user.name}（{user.user_id}）的密碼重設，請通知對方登入後儘速變更密碼。",
+        }
+    )
+
+
 # ==============================================================================
 # Module J: System Notification Log (BR16 / meta_db)
 # ==============================================================================
