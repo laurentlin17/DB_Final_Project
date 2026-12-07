@@ -339,3 +339,21 @@ class NotificationLog(models.Model):
 
     def __str__(self):
         return f"[{self.event_type}] App#{self.app_id} -> {self.recipients}"
+
+
+class UserCredential(models.Model):
+    """
+    Password credentials stored in `meta_db` (SQLite) so DBA's `CLASSROOM_DB.APP_USER`
+    remains 100% unmodified. Stores PBKDF2-SHA256 password hashes only.
+    """
+
+    user_id = models.CharField(max_length=10, unique=True, db_index=True)
+    password_hash = models.CharField(max_length=255)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        managed = True
+        db_table = "USER_CREDENTIAL"
+
+    def __str__(self):
+        return f"Credential({self.user_id})"

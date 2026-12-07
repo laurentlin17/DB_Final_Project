@@ -8,7 +8,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .auth import create_jwt_token
+from .auth import create_jwt_token, set_user_password, verify_user_password
 from .models import (
     Application,
     AppUser,
@@ -131,11 +131,12 @@ def demo_users_list(request):
 
 @api_view(["POST"])
 def sso_login(request):
-    """Simulated NYCU Portal SSO login by user_id (student/staff ID)."""
+    """A.1: Authenticate with user_id + password (PBKDF2 hash stored in meta_db)."""
     user_id = str(request.data.get("user_id", "")).strip()
-    if not user_id:
+    password = str(request.data.get("password", ""))
+    if not user_id or not password:
         return Response(
-            {"code": "VALIDATION_ERROR", "message": "請輸入學號或教職員工編號。"},
+            {"code": "VALIDATION_ERROR", "message": "請輸入學號／員工編號與密碼。"},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -143,7 +144,13 @@ def sso_login(request):
         user = AppUser.objects.get(user_id=user_id)
     except AppUser.DoesNotExist:
         return Response(
-            {"code": "AUTH_FAILED", "message": f"查無此帳號（{user_id}），請確認學號／員工編號。"},
+            {"code": "AUTH_FAILED", "message": "帳號或密碼錯誤，請重新確認。"},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    if not verify_user_password(user.user_id, password):
+        return Response(
+            {"code": "AUTH_FAILED", "message": "帳號或密碼錯誤，請重新確認。"},
             status=status.HTTP_401_UNAUTHORIZED,
         )
 
@@ -154,6 +161,62 @@ def sso_login(request):
             "user": AppUserSerializer(user).data,
         }
     )
+
+
+@api_view(["POST"])
+def reset_password(request):
+    """A.2: Reset password by verifying user_id + registered APP_USER.email."""
+    user_id = str(request.data.get("user_id", "")).strip()
+    email = str(request.data.get("email", "")).strip().lower()
+    new_password = str(request.data.get("new_password", ""))
+
+    if not user_id or not email or not new_password:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "請完整填寫帳號、註冊 Email 與新密碼。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if len(new_password) < 6:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "新密碼長度至少需 6 個字元。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user = AppUser.objects.filter(user_id=user_id).first()
+    if not user or user.email.strip().lower() != email:
+        return Response(
+            {"code": "AUTH_FAILED", "message": "帳號與註冊 Email 不相符，無法重設密碼。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    set_user_password(user.user_id, new_password)
+    return Response({"message": f"帳號 {user.user_id}（{user.name}）密碼重設成功，請使用新密碼登入。"})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+    """Authenticated user changes their own password."""
+    old_password = str(request.data.get("old_password", ""))
+    new_password = str(request.data.get("new_password", ""))
+
+    if not old_password or not new_password:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "請輸入目前密碼與新密碼。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if len(new_password) < 6:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "新密碼長度至少需 6 個字元。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not verify_user_password(request.user.user_id, old_password):
+        return Response(
+            {"code": "AUTH_FAILED", "message": "目前密碼不正確。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    set_user_password(request.user.user_id, new_password)
+    return Response({"message": "密碼已更新成功。"})
 
 
 @api_view(["GET"])

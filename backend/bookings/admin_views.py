@@ -7,6 +7,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
+from .auth import DEFAULT_INITIAL_PASSWORD, set_user_password
 from .models import (
     Application,
     AppUser,
@@ -572,6 +573,8 @@ def admin_user_list_create(request):
         dept=dept,
         user_type=user_type,
     )
+    initial_password = str(request.data.get("password") or "").strip() or DEFAULT_INITIAL_PASSWORD
+    set_user_password(user.user_id, initial_password)
     return Response(AppUserSerializer(user).data, status=status.HTTP_201_CREATED)
 
 

@@ -3,9 +3,11 @@ from . import admin_views, views
 
 urlpatterns = [
     path("health/", views.health_check, name="health-check"),
-    # Module A: Auth (Simulated SSO)
+    # Module A: Auth (Password Login, Reset & Change Password)
     path("auth/demo-users/", views.demo_users_list, name="demo-users"),
     path("auth/login/", views.sso_login, name="sso-login"),
+    path("auth/reset-password/", views.reset_password, name="reset-password"),
+    path("auth/change-password/", views.change_password, name="change-password"),
     path("auth/me/", views.auth_me, name="auth-me"),
     # Module B: Reference Data, Classrooms & Weekly Calendar
     path("buildings/", views.building_list, name="building-list"),

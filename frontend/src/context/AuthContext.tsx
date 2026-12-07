@@ -7,7 +7,7 @@ interface AuthContextValue {
   token: string | null;
   demoUsers: AppUser[];
   loading: boolean;
-  login: (userId: string) => Promise<AppUser>;
+  login: (userId: string, password: string) => Promise<AppUser>;
   logout: () => void;
 }
 
@@ -43,9 +43,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setLoading(false));
   }, [token]);
 
-  const login = async (userId: string): Promise<AppUser> => {
+  const login = async (userId: string, password: string): Promise<AppUser> => {
     const res = await api.post<{ token: string; user: AppUser }>("/auth/login/", {
       user_id: userId,
+      password,
     });
     localStorage.setItem("nycu_token", res.data.token);
     setToken(res.data.token);

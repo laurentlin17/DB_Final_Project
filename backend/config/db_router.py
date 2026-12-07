@@ -6,7 +6,7 @@ class ClassroomDBRouter:
     and can explicitly switch to `admin_db` (`app_admin`) via `.using('admin_db')`.
     """
 
-    META_MODEL_NAMES = {"notificationlog"}
+    META_MODEL_NAMES = {"notificationlog", "usercredential"}
     META_APP_LABELS = {"auth", "contenttypes", "sessions", "admin"}
 
     def _is_meta(self, model):

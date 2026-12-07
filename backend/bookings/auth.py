@@ -2,13 +2,38 @@ from datetime import datetime, timedelta
 
 import jwt
 from django.conf import settings
+from django.contrib.auth.hashers import check_password, make_password
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 
-from .models import AppUser
+from .models import AppUser, UserCredential
 
 JWT_ALGORITHM = "HS256"
 JWT_EXP_HOURS = 24
+DEFAULT_INITIAL_PASSWORD = "nycu1234"
+
+
+def get_or_init_credential(user_id: str) -> UserCredential:
+    """Lazily initialize PBKDF2-hashed default password in meta_db for existing APP_USER accounts."""
+    cred, _ = UserCredential.objects.using("meta_db").get_or_create(
+        user_id=user_id,
+        defaults={"password_hash": make_password(DEFAULT_INITIAL_PASSWORD)},
+    )
+    return cred
+
+
+def verify_user_password(user_id: str, raw_password: str) -> bool:
+    cred = get_or_init_credential(user_id)
+    return check_password(raw_password, cred.password_hash)
+
+
+def set_user_password(user_id: str, new_password: str) -> UserCredential:
+    hashed = make_password(new_password)
+    cred, _ = UserCredential.objects.using("meta_db").update_or_create(
+        user_id=user_id,
+        defaults={"password_hash": hashed},
+    )
+    return cred
 
 
 def create_jwt_token(user: AppUser) -> str:
