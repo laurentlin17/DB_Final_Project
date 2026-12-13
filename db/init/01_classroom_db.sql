@@ -220,12 +220,12 @@ BEGIN
       END IF;
     END IF;
 
-    -- BR10 24 hours
+    -- BR10 15 minutes
     IF NEW.status = '取消' AND OLD.app_type = '一般借用' AND NOT fn_is_admin_session() AND EXISTS (
          SELECT 1 FROM BOOKING_SLOT s JOIN PERIOD p ON p.period_id = s.period_id
          WHERE s.app_id = OLD.app_id
-           AND TIMESTAMP(s.use_date, p.start_time) < NOW() + INTERVAL 24 HOUR) THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BR10: cannot cancel within 24 hours of use';
+           AND TIMESTAMP(s.use_date, p.start_time) < NOW() + INTERVAL 15 MINUTE) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BR10: cannot cancel within 15 minutes of use';
     END IF;
   END IF;
 
@@ -259,11 +259,11 @@ BEGIN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BR15: only pending or approved applications can be changed';
     END IF;
 
-    -- BR10 24 hours
+    -- BR10 15 minutes
     IF NOT fn_is_admin_session() AND
        TIMESTAMP(OLD.use_date, (SELECT start_time FROM PERIOD WHERE period_id = OLD.period_id))
-         < NOW() + INTERVAL 24 HOUR THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BR10: cannot change a booking within 24 hours of use';
+         < NOW() + INTERVAL 15 MINUTE THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BR10: cannot change a booking within 15 minutes of use';
     END IF;
 
     CALL sp_check_slot(OLD.app_id, NEW.room_id, NEW.use_date, NEW.period_id, CURDATE());

@@ -108,7 +108,7 @@ export function AdminApplicationsPage() {
       await api.post(`/admin/applications/${app.app_id}/cancel/`, {
         reason: "管理者後台操作取消",
       });
-      setFlash(`已取消申請單 #${app.app_id}「${app.event_name}」（豁免 BR10 24 小時限制），並記錄通知。`);
+      setFlash(`已取消申請單 #${app.app_id}「${app.event_name}」（豁免 BR10 15 分鐘限制），並記錄通知。`);
       fetchApps();
     } catch (err) {
       setError(extractApiError(err));
