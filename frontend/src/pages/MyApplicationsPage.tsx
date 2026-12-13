@@ -28,7 +28,7 @@ const STATUS_TABS: { label: string; value: "" | AppStatus }[] = [
 
 function getModifyEligibility(app: ApplicationItem): {
   canModify: boolean;
-  reason: "expired" | "within24h" | null;
+  reason: "expired" | "within15m" | null;
 } {
   if (app.status !== "待審" && app.status !== "核准") {
     return { canModify: false, reason: null };
@@ -43,8 +43,8 @@ function getModifyEligibility(app: ApplicationItem): {
   if (earliestMs <= nowMs) {
     return { canModify: false, reason: "expired" };
   }
-  if (earliestMs - nowMs < 24 * 60 * 60 * 1000) {
-    return { canModify: false, reason: "within24h" };
+  if (earliestMs - nowMs < 15 * 60 * 1000) {
+    return { canModify: false, reason: "within15m" };
   }
   return { canModify: true, reason: null };
 }
@@ -169,7 +169,7 @@ export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
           <p className="text-sm text-nycu-silver mt-1">
             {mode === "advisor"
               ? "檢視以您為負責教授的所有學生教室借用申請狀態（BR12 / BR17）。"
-              : "查詢個人申請進度、審核意見，並可於使用前 24 小時外修改或取消申請（BR10 / BR15）。"}
+              : "查詢個人申請進度、審核意見，並可於使用前 15 分鐘外修改或取消申請（BR10 / BR15）。"}
           </p>
         </div>
         {mode === "applicant" && (
@@ -305,9 +305,9 @@ export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 text-nycu-silver border border-gray-200 text-xs font-semibold">
                       已過期
                     </span>
-                  ) : eligibility.reason === "within24h" ? (
+                  ) : eligibility.reason === "within15m" ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
-                      24 小時內不可異動（BR10）
+                      15 分鐘內不可異動（BR10）
                     </span>
                   ) : null}
                 </div>
@@ -389,7 +389,7 @@ export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
                     此申請單已核准。若變更借用「教室、日期或節次」，依 <strong>BR15</strong>{" "}
-                    規定將由 MySQL Trigger 自動退回「待審」狀態並重新審核；使用前 24 小時內不可異動（BR10）。
+                    規定將由 MySQL Trigger 自動退回「待審」狀態並重新審核；使用前 15 分鐘內不可異動（BR10）。
                   </span>
                 </div>
               )}
