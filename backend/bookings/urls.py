@@ -53,6 +53,11 @@ urlpatterns = [
         admin_views.admin_import_schedule,
         name="admin-import-schedule",
     ),
+    path(
+        "admin/bookings/import-schedule-csv/",
+        admin_views.admin_import_schedule_csv,
+        name="admin-import-schedule-csv",
+    ),
     # Module H: Admin Classroom & Equipment Management
     path("admin/classrooms/", admin_views.admin_create_classroom, name="admin-create-classroom"),
     path(

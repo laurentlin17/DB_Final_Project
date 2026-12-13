@@ -1,13 +1,18 @@
-from datetime import date, timedelta
+import csv
+import io
+from datetime import date, datetime, timedelta
 
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.db.models import Q
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.exceptions import NotFound
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
 from .auth import DEFAULT_INITIAL_PASSWORD, set_user_password
+from .exceptions import parse_business_rule_error
 from .models import (
     Application,
     AppUser,
@@ -54,8 +59,23 @@ def admin_pending_list(request):
     app_ids = [r.app_id for r in pending_rows]
     slots_map = _build_slots_map(app_ids, using="admin_db")
 
+    now = datetime.now()
+    today = now.date()
+
     data = []
     for row in pending_rows:
+        row_slots = slots_map.get(row.app_id, [])
+        if row_slots:
+            earliest = min(
+                datetime.strptime(f"{s['use_date']} {s['start_time']}", "%Y-%m-%d %H:%M")
+                for s in row_slots
+            )
+            is_overdue = earliest < now
+        elif row.first_date:
+            is_overdue = row.first_date < today
+        else:
+            is_overdue = False
+
         data.append(
             {
                 "app_id": row.app_id,
@@ -70,7 +90,8 @@ def admin_pending_list(request):
                 "first_date": row.first_date.isoformat() if row.first_date else None,
                 "n_slots": row.n_slots,
                 "rooms": row.rooms,
-                "slots": slots_map.get(row.app_id, []),
+                "slots": row_slots,
+                "is_overdue": is_overdue,
             }
         )
     return Response(data)
@@ -151,10 +172,7 @@ def admin_update_application(request, app_id: int):
                 )
             )
             if updated == 0:
-                return Response(
-                    {"message": f"找不到屬於申請單 #{app_id} 的時段 #{item['slot_id']}。"},
-                    status=status.HTTP_404_NOT_FOUND,
-                )
+                raise NotFound(f"找不到屬於申請單 #{app_id} 的時段 #{item['slot_id']}。")
 
     record_notification(
         app_id,
@@ -428,6 +446,183 @@ def admin_import_schedule(request):
             "weeks": weeks,
             "created_slots": created_slots,
             "status": "核准",
+        },
+        status=status.HTTP_201_CREATED,
+    )
+
+
+DOW_TEXT_MAP = {
+    "0": 0, "一": 0, "週一": 0, "星期一": 0, "mon": 0,
+    "1": 1, "二": 1, "週二": 1, "星期二": 1, "tue": 1,
+    "2": 2, "三": 2, "週三": 2, "星期三": 2, "wed": 2,
+    "3": 3, "四": 3, "週四": 3, "星期四": 3, "thu": 3,
+    "4": 4, "五": 4, "週五": 4, "星期五": 4, "fri": 4,
+    "5": 5, "六": 5, "週六": 5, "星期六": 5, "sat": 5,
+    "6": 6, "日": 6, "週日": 6, "星期日": 6, "sun": 6,
+}
+
+
+@api_view(["POST"])
+@permission_classes([IsAdminUser])
+@parser_classes([MultiPartParser, FormParser, JSONParser])
+def admin_import_schedule_csv(request):
+    """
+    FR12: Upload a CSV file to batch-import semester course schedules (`app_type='上課佔用'`).
+    Executes inside a single `transaction.atomic(using='admin_db')`: if any row fails
+    validation or triggers a MySQL BR rule (BR6/BR7/BR11), the entire batch rolls back.
+    """
+    uploaded = request.FILES.get("file")
+    if not uploaded:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "請選擇要上傳的 CSV 課表檔案。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        raw_text = uploaded.read().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "CSV 檔案編碼須為 UTF-8（含或不含 BOM）。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    reader = csv.DictReader(io.StringIO(raw_text))
+    required_cols = {
+        "event_name",
+        "room_id",
+        "attendees",
+        "semester_start",
+        "day_of_week",
+        "first_period",
+        "last_period",
+    }
+    if not reader.fieldnames or not required_cols.issubset({c.strip() for c in reader.fieldnames if c}):
+        return Response(
+            {
+                "code": "VALIDATION_ERROR",
+                "message": "CSV 表頭缺少必要欄位，須包含：event_name, room_id, attendees, semester_start, day_of_week, first_period, last_period（選填：weeks, note）。",
+            },
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    parsed_rows = []
+    for idx, raw_row in enumerate(reader, start=2):
+        row = {(k.strip() if k else ""): (v.strip() if v else "") for k, v in raw_row.items()}
+        if not any(row.values()):
+            continue
+
+        event_name = row.get("event_name", "")
+        room_id = row.get("room_id", "").upper()
+        semester_start_str = row.get("semester_start", "")
+        dow_raw = row.get("day_of_week", "").lower()
+        note = row.get("note", "") or None
+
+        try:
+            attendees = int(row.get("attendees", "0"))
+            first_period = int(row.get("first_period", "0"))
+            last_period = int(row.get("last_period", "0"))
+            weeks = int(row.get("weeks", "18") or "18")
+            base_monday = date.fromisoformat(semester_start_str)
+        except ValueError:
+            return Response(
+                {"code": "VALIDATION_ERROR", "message": f"第 {idx} 列資料格式錯誤（請檢查人數、節次、週數與日期 YYYY-MM-DD）。"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if dow_raw not in DOW_TEXT_MAP:
+            return Response(
+                {"code": "VALIDATION_ERROR", "message": f"第 {idx} 列星期格式無效（請填 0–6 或 星期一～星期日）。"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        day_of_week = DOW_TEXT_MAP[dow_raw]
+
+        if not event_name or not room_id or attendees < 1 or not (1 <= weeks <= 20) or first_period < 1 or last_period < first_period:
+            return Response(
+                {"code": "VALIDATION_ERROR", "message": f"第 {idx} 列數值不合法（請確認課名、教室、人數≥1、週數 1–20 與起訖節次）。"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        parsed_rows.append(
+            {
+                "line_no": idx,
+                "event_name": event_name,
+                "room_id": room_id,
+                "attendees": attendees,
+                "base_monday": base_monday,
+                "day_of_week": day_of_week,
+                "first_period": first_period,
+                "last_period": last_period,
+                "weeks": weeks,
+                "note": note,
+            }
+        )
+
+    if not parsed_rows:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": "CSV 檔案中沒有任何有效課程資料列。"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    created_courses = []
+    total_slots = 0
+    current_line = 2
+    try:
+        with transaction.atomic(using="admin_db"):
+            for item in parsed_rows:
+                current_line = item["line_no"]
+                period_ids = list(
+                    Period.objects.using("admin_db")
+                    .filter(period_id__gte=item["first_period"], period_id__lte=item["last_period"])
+                    .values_list("period_id", flat=True)
+                )
+                if not period_ids:
+                    raise ValueError(f"第 {current_line} 列所選節次範圍無效。")
+
+                app = Application.objects.using("admin_db").create(
+                    app_type="上課佔用",
+                    applicant_id=request.user.user_id,
+                    event_name=item["event_name"],
+                    attendees=item["attendees"],
+                    note=item["note"],
+                )
+                course_slots = 0
+                for w in range(item["weeks"]):
+                    slot_date = item["base_monday"] + timedelta(days=w * 7 + item["day_of_week"])
+                    for pid in period_ids:
+                        BookingSlot.objects.using("admin_db").create(
+                            application_id=app.app_id,
+                            room_id=item["room_id"],
+                            use_date=slot_date,
+                            period_id=pid,
+                        )
+                        course_slots += 1
+                total_slots += course_slots
+                created_courses.append(
+                    {
+                        "app_id": app.app_id,
+                        "event_name": item["event_name"],
+                        "room_id": item["room_id"],
+                        "weeks": item["weeks"],
+                        "created_slots": course_slots,
+                    }
+                )
+    except ValueError as exc:
+        return Response(
+            {"code": "VALIDATION_ERROR", "message": str(exc)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    except DatabaseError as exc:
+        parsed = parse_business_rule_error(exc)
+        if parsed:
+            parsed["message"] = f"第 {current_line} 列匯入失敗（整批已回滾）：{parsed['message']}"
+            return Response(parsed, status=status.HTTP_400_BAD_REQUEST)
+        raise
+
+    return Response(
+        {
+            "imported_courses": len(created_courses),
+            "total_slots": total_slots,
+            "courses": created_courses,
         },
         status=status.HTTP_201_CREATED,
     )

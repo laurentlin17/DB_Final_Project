@@ -115,6 +115,7 @@ export interface PendingItem {
   n_slots: number;
   rooms: string | null;
   slots: BookingSlotDetail[];
+  is_overdue?: boolean;
 }
 
 export interface NotificationLogItem {

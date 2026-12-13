@@ -5,6 +5,7 @@ from django.db import connections, transaction
 from django.db.models import Q
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -526,10 +527,7 @@ def application_detail_or_update(request, app_id: int):
                 )
             )
             if updated == 0:
-                return Response(
-                    {"message": f"找不到屬於申請單 #{app_id} 的時段 #{item['slot_id']}。"},
-                    status=status.HTTP_404_NOT_FOUND,
-                )
+                raise NotFound(f"找不到屬於申請單 #{app_id} 的時段 #{item['slot_id']}。")
 
     refreshed = VMyApplications.objects.get(app_id=app_id)
     reverted_to_pending = prev_status == "核准" and refreshed.status == "待審"

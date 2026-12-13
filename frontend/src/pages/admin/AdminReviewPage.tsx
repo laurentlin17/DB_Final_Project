@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, CheckCircle2, Clock, ShieldAlert, X, XCircle } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Clock, ShieldAlert, X, XCircle } from "lucide-react";
 import { api, extractApiError } from "../../api/client";
 import type { PendingItem } from "../../types";
 
@@ -125,14 +125,22 @@ export function AdminReviewPage() {
           {items.map((item) => (
             <div
               key={item.app_id}
-              className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4"
+              className={`bg-white rounded-xl border p-5 shadow-sm space-y-4 ${
+                item.is_overdue ? "border-red-200 bg-red-50/20" : "border-gray-200"
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-300">
                       待審 #{item.app_id}
                     </span>
+                    {item.is_overdue && (
+                      <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded bg-red-100 text-red-700 border border-red-300">
+                        <AlertTriangle className="w-3 h-3" />
+                        已逾期
+                      </span>
+                    )}
                     <h2 className="text-base font-bold text-gray-900">{item.event_name}</h2>
                   </div>
                   <div className="text-xs text-nycu-silver flex flex-wrap gap-x-4 gap-y-1">

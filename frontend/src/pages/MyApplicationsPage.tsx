@@ -26,6 +26,29 @@ const STATUS_TABS: { label: string; value: "" | AppStatus }[] = [
   { label: "取消", value: "取消" },
 ];
 
+function getModifyEligibility(app: ApplicationItem): {
+  canModify: boolean;
+  reason: "expired" | "within24h" | null;
+} {
+  if (app.status !== "待審" && app.status !== "核准") {
+    return { canModify: false, reason: null };
+  }
+  if (!app.slots || app.slots.length === 0) {
+    return { canModify: true, reason: null };
+  }
+  const nowMs = Date.now();
+  const earliestMs = Math.min(
+    ...app.slots.map((s) => new Date(`${s.use_date}T${s.start_time}:00`).getTime())
+  );
+  if (earliestMs <= nowMs) {
+    return { canModify: false, reason: "expired" };
+  }
+  if (earliestMs - nowMs < 24 * 60 * 60 * 1000) {
+    return { canModify: false, reason: "within24h" };
+  }
+  return { canModify: true, reason: null };
+}
+
 export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
   const location = useLocation();
   const [statusFilter, setStatusFilter] = useState<"" | AppStatus>("");
@@ -230,8 +253,10 @@ export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
       ) : (
         <div className="space-y-4">
           {apps.map((app) => {
-            const canModify =
-              mode === "applicant" && (app.status === "待審" || app.status === "核准");
+            const eligibility =
+              mode === "applicant"
+                ? getModifyEligibility(app)
+                : { canModify: false, reason: null };
             return (
               <div
                 key={app.app_id}
@@ -257,7 +282,7 @@ export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
                     </div>
                   </div>
 
-                  {canModify && (
+                  {eligibility.canModify ? (
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -276,7 +301,15 @@ export function MyApplicationsPage({ mode }: MyApplicationsPageProps) {
                         取消申請
                       </button>
                     </div>
-                  )}
+                  ) : eligibility.reason === "expired" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 text-nycu-silver border border-gray-200 text-xs font-semibold">
+                      已過期
+                    </span>
+                  ) : eligibility.reason === "within24h" ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">
+                      24 小時內不可異動（BR10）
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Booked Slots */}
