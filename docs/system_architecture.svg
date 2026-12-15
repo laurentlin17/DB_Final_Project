@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <style>
+      .font-main { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif; }
+      .font-mono { font-family: "SF Mono", "Menlo", "Monaco", Consolas, monospace; }
+    </style>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0033A0" flood-opacity="0.06" />
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0033A0" />
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488" />
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+    </marker>
+  </defs>
+
+  <!-- Canvas Background (NYCU Cool Light Surface #F4F7FC) -->
+  <rect width="1600" height="900" fill="#F4F7FC" />
+
+  <!-- Top Accent Bar (NYCU Ultramarine #0033A0) -->
+  <rect width="1600" height="8" fill="#0033A0" />
+
+  <!-- Header -->
+  <g transform="translate(44, 34)">
+    <rect x="0" y="0" width="170" height="28" rx="6" fill="#EBF0FA" />
+    <text x="85" y="19" text-anchor="middle" class="font-main" font-size="13" font-weight="700" fill="#0033A0" letter-spacing="1">CHAPTER 6 · 系統架構</text>
+    <text x="186" y="21" class="font-main" font-size="24" font-weight="800" fill="#0F172A">國立陽明交通大學高雄校區｜教室場地借用管理系統</text>
+    <text x="0" y="54" class="font-main" font-size="14" fill="#64748B">前後端分離三層式架構 · 資料庫層最小權限雙連線隔離 · Trigger 與 Stored Procedure 強制把關商業規則</text>
+  </g>
+
+  <!-- Brand Mark Top Right -->
+  <g transform="translate(1395, 36)">
+    <text x="160" y="22" text-anchor="end" class="font-main" font-size="24" font-weight="900" fill="#0033A0" letter-spacing="2">NYCU</text>
+    <text x="160" y="42" text-anchor="end" class="font-main" font-size="12" font-weight="600" fill="#8A8D8F">資料庫管理期末專題</text>
+  </g>
+
+  <!-- ==================== COLUMN 1: USERS (x=44, w=236) ==================== -->
+  <g transform="translate(44, 114)">
+    <rect width="236" height="646" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#cardShadow)" />
+    <path d="M 16 0 H 220 A 16 16 0 0 1 236 16 V 48 H 0 V 16 A 16 16 0 0 1 16 0 Z" fill="#0F172A" />
+    <text x="118" y="30" text-anchor="middle" class="font-main" font-size="15" font-weight="700" fill="#FFFFFF">1. 使用者角色（Users）</text>
+
+    <!-- Student Card -->
+    <g transform="translate(16, 70)">
+      <rect width="204" height="162" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+      <rect x="14" y="14" width="54" height="24" rx="6" fill="#EBF0FA" />
+      <text x="41" y="30" text-anchor="middle" class="font-main" font-size="12" font-weight="700" fill="#0033A0">學生</text>
+      <text x="76" y="31" class="font-main" font-size="14" font-weight="700" fill="#0F172A">一般借用人</text>
+      <text x="16" y="60" class="font-main" font-size="12.5" fill="#334155">• 依日期／人數／設備查空教室</text>
+      <text x="16" y="84" class="font-main" font-size="12.5" fill="#334155">• 檢視週行事曆佔用狀態</text>
+      <text x="16" y="108" class="font-main" font-size="12.5" fill="#334155">• 指定負責教授送出申請</text>
+      <text x="16" y="132" class="font-main" font-size="12.5" fill="#334155">• 查詢進度、修改與取消</text>
+    </g>
+
+    <!-- Teacher Card -->
+    <g transform="translate(16, 252)">
+      <rect width="204" height="156" rx="12" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1.2" />
+      <rect x="14" y="14" width="54" height="24" rx="6" fill="#CCFBF1" />
+      <text x="41" y="30" text-anchor="middle" class="font-main" font-size="12" font-weight="700" fill="#0F766E">教師</text>
+      <text x="76" y="31" class="font-main" font-size="14" font-weight="700" fill="#0F172A">授課／指導教授</text>
+      <text x="16" y="60" class="font-main" font-size="12.5" fill="#334155">• 具備學生所有查詢與借用功能</text>
+      <text x="16" y="84" class="font-main" font-size="12.5" fill="#334155">• 申請時不需指定負責教授</text>
+      <text x="16" y="108" class="font-main" font-size="12.5" fill="#334155">• 檢視「我負責的學生申請」</text>
+      <text x="16" y="132" class="font-main" font-size="12.5" fill="#334155">• 同步接收審核 Email 通知</text>
+    </g>
+
+    <!-- Admin Card -->
+    <g transform="translate(16, 428)">
+      <rect width="204" height="196" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4" />
+      <rect x="14" y="14" width="64" height="24" rx="6" fill="#0033A0" />
+      <text x="46" y="30" text-anchor="middle" class="font-main" font-size="12" font-weight="700" fill="#FFFFFF">管理者</text>
+      <text x="86" y="31" class="font-main" font-size="14" font-weight="700" fill="#0F172A">系辦／籌備處</text>
+      <text x="16" y="60" class="font-main" font-size="12.5" fill="#334155">• 審核待審清單（核准／駁回）</text>
+      <text x="16" y="84" class="font-main" font-size="12.5" fill="#334155">• 代為借用與登錄校外借用</text>
+      <text x="16" y="108" class="font-main" font-size="12.5" fill="#334155">• 上傳 CSV 批次匯入學期課表</text>
+      <text x="16" y="132" class="font-main" font-size="12.5" fill="#334155">• 教室停用與固定設備維護</text>
+      <text x="16" y="156" class="font-main" font-size="12.5" fill="#334155">• 使用者權限與重設密碼</text>
+      <text x="16" y="180" class="font-main" font-size="12.5" fill="#0033A0" font-weight="600">• 豁免 30 天／15 分鐘限制</text>
+    </g>
+  </g>
+
+  <!-- ==================== COLUMN 2: FRONTEND (x=334, w=326) ==================== -->
+  <g transform="translate(334, 114)">
+    <rect width="326" height="646" rx="16" fill="#FFFFFF" stroke="#0033A0" stroke-width="1.8" filter="url(#cardShadow)" />
+    <path d="M 16 0 H 310 A 16 16 0 0 1 326 16 V 58 H 0 V 16 A 16 16 0 0 1 16 0 Z" fill="#0033A0" />
+    <text x="163" y="27" text-anchor="middle" class="font-main" font-size="15" font-weight="700" fill="#FFFFFF">2. 展示層 Frontend（瀏覽器）</text>
+    <text x="163" y="47" text-anchor="middle" class="font-mono" font-size="11.5" fill="#DBEAFE">React 18 · TypeScript · Vite · Tailwind CSS</text>
+
+    <!-- Front Portal Card -->
+    <g transform="translate(18, 78)">
+      <rect width="290" height="254" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+      <rect x="0" y="0" width="290" height="36" rx="12" fill="#EBF0FA" />
+      <rect x="0" y="24" width="290" height="12" fill="#EBF0FA" />
+      <text x="16" y="23" class="font-main" font-size="13.5" font-weight="700" fill="#0033A0">師生前台（模組 A–D）</text>
+
+      <text x="16" y="62" class="font-main" font-size="13" font-weight="700" fill="#0F172A">A. 帳號與身分認證</text>
+      <text x="26" y="81" class="font-main" font-size="12" fill="#475569">帳密登入、忘記重設密碼、變更密碼</text>
+
+      <text x="16" y="109" class="font-main" font-size="13" font-weight="700" fill="#0F172A">B. 教室搜尋與週行事曆</text>
+      <text x="26" y="128" class="font-main" font-size="12" fill="#475569">日期／人數／固定設備複選、四色佔用課表</text>
+
+      <text x="16" y="156" class="font-main" font-size="13" font-weight="700" fill="#0F172A">C. 借用申請與送出前預覽</text>
+      <text x="26" y="175" class="font-main" font-size="12" fill="#475569">即時規則檢核、清晰呈現 MySQL 違規提示</text>
+
+      <text x="16" y="203" class="font-main" font-size="13" font-weight="700" fill="#0F172A">D. 個人與教師負責申請紀錄</text>
+      <text x="26" y="222" class="font-main" font-size="12" fill="#475569">狀態篩選、過期／15 分鐘內自動隱藏異動鈕</text>
+      <text x="26" y="241" class="font-main" font-size="11.5" fill="#0D9488" font-weight="600">→ 透過 Axios 自動攜帶 JWT 憑證</text>
+    </g>
+
+    <!-- Admin Portal Card -->
+    <g transform="translate(18, 352)">
+      <rect width="290" height="272" rx="12" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.4" />
+      <rect x="0" y="0" width="290" height="36" rx="12" fill="#DBEAFE" />
+      <rect x="0" y="24" width="290" height="12" fill="#DBEAFE" />
+      <text x="16" y="23" class="font-main" font-size="13.5" font-weight="700" fill="#0033A0">管理者後台（模組 E–J）</text>
+
+      <text x="16" y="62" class="font-main" font-size="13" font-weight="700" fill="#0F172A">E. 申請審核管理（待審清單）</text>
+      <text x="26" y="81" class="font-main" font-size="12" fill="#475569">一鍵核准／填理由駁回、標示「已逾期」警示</text>
+
+      <text x="16" y="109" class="font-main" font-size="13" font-weight="700" fill="#0F172A">F. 全部借用紀錄與強制異動</text>
+      <text x="26" y="128" class="font-main" font-size="12" fill="#475569">跨類型查詢、管理者異動（維持核准不退審）</text>
+
+      <text x="16" y="156" class="font-main" font-size="13" font-weight="700" fill="#0F172A">G. 代借、校外借用與 CSV 匯入</text>
+      <text x="26" y="175" class="font-main" font-size="12" fill="#475569">下載範例 CSV、預覽表格、整批匯入課表</text>
+
+      <text x="16" y="203" class="font-main" font-size="13" font-weight="700" fill="#0F172A">H–J. 教室維護、權限與通知紀錄</text>
+      <text x="26" y="222" class="font-main" font-size="12" fill="#475569">一鍵停用教室、編輯設備、重設密碼、寄信紀錄</text>
+      <text x="26" y="248" class="font-main" font-size="11.5" fill="#0033A0" font-weight="600">→ React Router 路由守衛（僅管理者可見）</text>
+    </g>
+  </g>
+
+  <!-- ==================== COLUMN 3: BACKEND (x=726, w=348) ==================== -->
+  <g transform="translate(726, 114)">
+    <rect width="348" height="646" rx="16" fill="#FFFFFF" stroke="#0033A0" stroke-width="1.8" filter="url(#cardShadow)" />
+    <path d="M 16 0 H 332 A 16 16 0 0 1 348 16 V 58 H 0 V 16 A 16 16 0 0 1 16 0 Z" fill="#0033A0" />
+    <text x="174" y="27" text-anchor="middle" class="font-main" font-size="15" font-weight="700" fill="#FFFFFF">3. 應用層 Backend（REST API）</text>
+    <text x="174" y="47" text-anchor="middle" class="font-mono" font-size="11.5" fill="#DBEAFE">Python 3.12 · Django 5.1 · DRF · PyMySQL</text>
+
+    <!-- Box 1: Auth -->
+    <g transform="translate(18, 78)">
+      <rect width="312" height="114" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+      <text x="14" y="26" class="font-main" font-size="13.5" font-weight="700" fill="#0033A0">身分驗證與權限控管（BR17）</text>
+      <text x="14" y="50" class="font-main" font-size="12" fill="#334155">• PBKDF2-SHA256 單向加鹽密碼驗證</text>
+      <text x="14" y="72" class="font-main" font-size="12" fill="#334155">• 核發 JWT 憑證，依 user_type 區分權限</text>
+      <text x="14" y="94" class="font-main" font-size="12" fill="#334155">• 師生僅能操作本人申請；後台限管理者</text>
+    </g>
+
+    <!-- Box 2: ORM & Atomic Transactions -->
+    <g transform="translate(18, 210)">
+      <rect width="312" height="134" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+      <text x="14" y="26" class="font-main" font-size="13.5" font-weight="700" fill="#0033A0">Django ORM 與原子交易層</text>
+      <text x="14" y="50" class="font-main" font-size="12" fill="#334155">• 8 張表＋4 個 View 皆設 managed = False</text>
+      <text x="14" y="72" class="font-main" font-size="12" fill="#334155">• 100% 保留 DBA 結構，不以 Migration 改表</text>
+      <text x="14" y="94" class="font-main" font-size="12" fill="#334155">• 參數化查詢防 SQL Injection</text>
+      <text x="14" y="116" class="font-main" font-size="12" fill="#334155">• 修改申請與 CSV 課表匯入皆具 Rollback</text>
+    </g>
+
+    <!-- Box 3: Stored Procedures -->
+    <g transform="translate(18, 362)">
+      <rect width="312" height="114" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4" />
+      <text x="14" y="26" class="font-main" font-size="13.5" font-weight="700" fill="#0033A0">Stored Procedure 呼叫層</text>
+      <text x="14" y="52" class="font-mono" font-size="12" font-weight="700" fill="#1E40AF">CALL sp_apply(...)</text>
+      <text x="160" y="52" class="font-main" font-size="12" fill="#334155">建立申請與連續節次</text>
+      <text x="14" y="76" class="font-mono" font-size="12" font-weight="700" fill="#1E40AF">CALL sp_approve(...)</text>
+      <text x="174" y="76" class="font-main" font-size="12" fill="#334155">行鎖防併發重複核准</text>
+      <text x="14" y="100" class="font-mono" font-size="12" font-weight="700" fill="#1E40AF">CALL sp_reject(...)</text>
+      <text x="166" y="100" class="font-main" font-size="12" fill="#334155">必填理由駁回申請</text>
+    </g>
+
+    <!-- Box 4: Error 1644 & Notification -->
+    <g transform="translate(18, 494)">
+      <rect width="312" height="130" rx="10" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.2" />
+      <text x="14" y="26" class="font-main" font-size="13.5" font-weight="700" fill="#B91C1C">錯誤轉譯與自動通知服務</text>
+      <text x="14" y="50" class="font-main" font-size="12" fill="#334155">• 統一攔截 MySQL Error 1644（BR6–BR15）</text>
+      <text x="14" y="72" class="font-main" font-size="12" fill="#334155">• 轉譯為友善中文提示回傳前端顯示</text>
+      <text x="14" y="94" class="font-main" font-size="12" fill="#334155">• 核准／駁回／取消／異動查聯絡人 View</text>
+      <text x="14" y="116" class="font-main" font-size="12" fill="#334155">• 自動寫入模擬 Email 通知紀錄（BR16）</text>
+    </g>
+  </g>
+
+  <!-- ==================== COLUMN 4: DATA LAYER (x=1150, w=406) ==================== -->
+  <g transform="translate(1150, 114)">
+    <!-- Core MySQL Card -->
+    <rect width="406" height="476" rx="16" fill="#FFFFFF" stroke="#0033A0" stroke-width="2.2" filter="url(#cardShadow)" />
+    <path d="M 16 0 H 390 A 16 16 0 0 1 406 16 V 58 H 0 V 16 A 16 16 0 0 1 16 0 Z" fill="#0033A0" />
+    <text x="203" y="27" text-anchor="middle" class="font-main" font-size="15" font-weight="700" fill="#FFFFFF">4. 資料層：MySQL 8.0（CLASSROOM_DB）</text>
+    <text x="203" y="47" text-anchor="middle" class="font-mono" font-size="11.5" fill="#DBEAFE">InnoDB · utf8mb4 · 100% DBA 原始架構</text>
+
+    <!-- Dual Connection Badges -->
+    <g transform="translate(16, 74)">
+      <rect x="0" y="0" width="182" height="48" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.3" />
+      <text x="91" y="20" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#0F766E">app_applicant</text>
+      <text x="91" y="38" text-anchor="middle" class="font-main" font-size="11" fill="#0F766E">師生連線（r_applicant 最小權限）</text>
+
+      <rect x="192" y="0" width="182" height="48" rx="8" fill="#EBF0FA" stroke="#0033A0" stroke-width="1.3" />
+      <text x="283" y="20" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#0033A0">app_admin</text>
+      <text x="283" y="38" text-anchor="middle" class="font-main" font-size="11" fill="#0033A0">管理者連線（r_admin 審核豁免）</text>
+    </g>
+
+    <!-- 8 Tables -->
+    <g transform="translate(16, 138)">
+      <rect width="374" height="104" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+      <text x="14" y="24" class="font-main" font-size="13" font-weight="700" fill="#0F172A">8 張 3NF 核心資料表（PK / FK / CHECK）</text>
+      <text x="14" y="48" class="font-mono" font-size="11.5" fill="#1E293B">BUILDING · CLASSROOM · EQUIPMENT · PERIOD</text>
+      <text x="14" y="70" class="font-mono" font-size="11.5" fill="#1E293B">CLASSROOM_EQUIPMENT · APP_USER</text>
+      <text x="14" y="92" class="font-mono" font-size="11.5" font-weight="700" fill="#0033A0">APPLICATION · BOOKING_SLOT</text>
+    </g>
+
+    <!-- Triggers & SP -->
+    <g transform="translate(16, 256)">
+      <rect width="374" height="114" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.3" />
+      <text x="14" y="24" class="font-main" font-size="13" font-weight="700" fill="#92400E">商業規則引擎（5 Triggers + 4 Routines）</text>
+      <text x="14" y="48" class="font-main" font-size="12" fill="#78350F">• BR6 時段防重複借用 ＋ sp_approve 行鎖 (FOR UPDATE)</text>
+      <text x="14" y="69" class="font-main" font-size="12" fill="#78350F">• BR7 人數上限 · BR10 30 天／15 分鐘 · BR11 停用阻擋</text>
+      <text x="14" y="90" class="font-main" font-size="12" fill="#78350F">• BR12 指導教授 · BR13 自動核准 · BR15 改時段退待審</text>
+    </g>
+
+    <!-- 4 Views -->
+    <g transform="translate(16, 384)">
+      <rect width="374" height="76" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+      <text x="14" y="24" class="font-main" font-size="13" font-weight="700" fill="#0F172A">4 個查詢檢視表（Views）</text>
+      <text x="14" y="46" class="font-mono" font-size="11.5" fill="#334155">V_PENDING · V_OCCUPIED</text>
+      <text x="14" y="65" class="font-mono" font-size="11.5" fill="#334155">V_MY_APPLICATIONS · V_NOTIFY_CONTACTS</text>
+    </g>
+
+    <!-- Meta SQLite Card (Separate below MySQL) -->
+    <g transform="translate(0, 496)">
+      <rect width="406" height="150" rx="16" fill="#FFFFFF" stroke="#8A8D8F" stroke-width="1.6" stroke-dasharray="6 4" filter="url(#cardShadow)" />
+      <path d="M 16 0 H 390 A 16 16 0 0 1 406 16 V 44 H 0 V 16 A 16 16 0 0 1 16 0 Z" fill="#475569" />
+      <text x="203" y="27" text-anchor="middle" class="font-main" font-size="14" font-weight="700" fill="#FFFFFF">輔助資料庫：SQLite 3（meta_db）</text>
+      <text x="18" y="72" class="font-main" font-size="12" font-weight="700" fill="#334155">透過 DatabaseRouter 獨立隔離，不改動核心 8 張表：</text>
+      <text x="18" y="98" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">• USER_CREDENTIAL</text>
+      <text x="176" y="98" class="font-main" font-size="12" fill="#475569">PBKDF2 密碼雜湊（A.1／A.2）</text>
+      <text x="18" y="124" class="font-mono" font-size="12" font-weight="700" fill="#0F172A">• NOTIFICATION_LOG</text>
+      <text x="176" y="124" class="font-main" font-size="12" fill="#475569">模擬 Email 寄信紀錄（BR16）</text>
+    </g>
+  </g>
+
+  <!-- ==================== ARROWS BETWEEN COLUMNS ==================== -->
+  <!-- Col 1 -> Col 2 -->
+  <line x1="280" y1="265" x2="330" y2="265" stroke="#0D9488" stroke-width="2.5" marker-end="url(#arrowTeal)" />
+  <line x1="280" y1="435" x2="330" y2="335" stroke="#0D9488" stroke-width="2.5" marker-end="url(#arrowTeal)" />
+  <line x1="280" y1="620" x2="330" y2="620" stroke="#0033A0" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+  <!-- Col 2 <-> Col 3 -->
+  <line x1="662" y1="340" x2="722" y2="340" stroke="#0033A0" stroke-width="2.6" marker-end="url(#arrowBlue)" marker-start="url(#arrowBlue)" />
+  <rect x="665" y="302" width="56" height="32" rx="6" fill="#EBF0FA" />
+  <text x="693" y="316" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#0033A0">REST</text>
+  <text x="693" y="329" text-anchor="middle" class="font-mono" font-size="10" fill="#0033A0">JWT</text>
+
+  <line x1="662" y1="540" x2="722" y2="540" stroke="#0033A0" stroke-width="2.6" marker-end="url(#arrowBlue)" marker-start="url(#arrowBlue)" />
+  <rect x="665" y="502" width="56" height="32" rx="6" fill="#EBF0FA" />
+  <text x="693" y="516" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#0033A0">JSON</text>
+  <text x="693" y="529" text-anchor="middle" class="font-mono" font-size="10" fill="#0033A0">/ CSV</text>
+
+  <!-- Col 3 -> Col 4 (Dual MySQL Connections + Error 1644 + Meta DB) -->
+  <!-- default (app_applicant) -->
+  <line x1="1076" y1="220" x2="1146" y2="220" stroke="#0D9488" stroke-width="2.6" marker-end="url(#arrowTeal)" />
+  <text x="1111" y="211" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#0F766E">default</text>
+
+  <!-- admin_db (app_admin) -->
+  <line x1="1076" y1="315" x2="1146" y2="315" stroke="#0033A0" stroke-width="2.6" marker-end="url(#arrowBlue)" />
+  <text x="1111" y="306" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#0033A0">admin_db</text>
+
+  <!-- Error 1644 Feedback -->
+  <line x1="1146" y1="435" x2="1078" y2="435" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arrowRed)" />
+  <text x="1112" y="425" text-anchor="middle" class="font-mono" font-size="10" font-weight="700" fill="#DC2626">Err 1644</text>
+
+  <!-- meta_db -->
+  <line x1="1076" y1="680" x2="1146" y2="680" stroke="#64748B" stroke-width="2.4" marker-end="url(#arrowGray)" />
+  <text x="1111" y="670" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#475569">meta_db</text>
+
+  <!-- ==================== BOTTOM BANNER: DOCKER COMPOSE ==================== -->
+  <g transform="translate(44, 786)">
+    <rect width="1512" height="82" rx="14" fill="#FFFFFF" stroke="#0033A0" stroke-width="1.5" filter="url(#cardShadow)" />
+    <rect x="0" y="0" width="236" height="82" rx="14" fill="#0033A0" />
+    <rect x="220" y="0" width="16" height="82" fill="#0033A0" />
+    <text x="118" y="37" text-anchor="middle" class="font-main" font-size="15" font-weight="800" fill="#FFFFFF">Docker Compose</text>
+    <text x="118" y="59" text-anchor="middle" class="font-main" font-size="12" fill="#DBEAFE">一鍵容器化開發與展示環境</text>
+
+    <!-- Container Chips -->
+    <g transform="translate(262, 18)">
+      <rect x="0" y="0" width="225" height="46" rx="8" fill="#F4F7FC" stroke="#CBD5E1" />
+      <text x="112" y="20" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#0033A0">nycu_classroom_db</text>
+      <text x="112" y="37" text-anchor="middle" class="font-main" font-size="11" fill="#475569">MySQL 8.0（自動匯入 SQL）</text>
+
+      <rect x="242" y="0" width="225" height="46" rx="8" fill="#F4F7FC" stroke="#CBD5E1" />
+      <text x="354" y="20" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#0033A0">nycu_classroom_backend</text>
+      <text x="354" y="37" text-anchor="middle" class="font-main" font-size="11" fill="#475569">Django + DRF API（:8000）</text>
+
+      <rect x="484" y="0" width="225" height="46" rx="8" fill="#F4F7FC" stroke="#CBD5E1" />
+      <text x="596" y="20" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#0033A0">nycu_classroom_frontend</text>
+      <text x="596" y="37" text-anchor="middle" class="font-main" font-size="11" fill="#475569">React + Vite 熱更新（:5173）</text>
+
+      <rect x="726" y="0" width="498" height="46" rx="8" fill="#EFF6FF" stroke="#93C5FD" />
+      <text x="975" y="20" text-anchor="middle" class="font-main" font-size="12" font-weight="700" fill="#0033A0">公開展示模式（docker-compose.public.yml）</text>
+      <text x="975" y="37" text-anchor="middle" class="font-main" font-size="11" fill="#1E40AF">Nginx 靜態打包＋/api 反向代理（零 CORS）＋ Cloudflare Tunnel 免費 HTTPS</text>
+    </g>
+  </g>
+</svg>
